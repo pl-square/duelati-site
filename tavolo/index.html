@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Due lati · Al tavolo</title>
+<meta name="description" content="Siediti al tavolo di Due lati dal browser: vedi la carta e vota dal tuo telefono.">
+<meta name="robots" content="noindex">
+<!-- Il codice del tavolo sta nell'indirizzo: non lo si passa ai siti aperti dai link (App Store). -->
+<meta name="referrer" content="no-referrer">
+<!-- Solo i file del sito e il ripetitore di Due lati (localhost solo per le prove sul proprio computer). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src wss://duelati-tavolo.pl-square.workers.dev ws://127.0.0.1:8787 ws://localhost:8787; base-uri 'none'; form-action 'none'">
+<meta name="apple-itunes-app" content="app-id=6840751661">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="tavolo.css">
+</head>
+<body>
+<main class="table" aria-live="polite">
+  <header class="bar">
+    <img src="../icon.png" alt="" width="28" height="28">
+    <span class="bar-title" id="tableName">Due lati</span>
+    <span class="bar-me" id="me"></span>
+  </header>
+
+  <!-- Prima di sedersi: nome (e codice, se il link non lo porta) -->
+  <section id="seat" class="panel" hidden>
+    <h1 data-i18n="seatTitle">Siediti al tavolo</h1>
+    <p class="muted" data-i18n="seatText">Vedrai ogni carta sul tuo telefono e potrai votare. Non serve scaricare niente.</p>
+    <form id="seatForm" class="form">
+      <label for="code" id="codeLabel" data-i18n="codeLabel" hidden>Codice del tavolo</label>
+      <input id="code" name="code" autocomplete="off" autocapitalize="characters" maxlength="6" inputmode="text" hidden>
+      <label for="name" data-i18n="nameLabel">Come ti chiami?</label>
+      <input id="name" name="name" autocomplete="given-name" maxlength="24" required>
+      <button type="submit" class="primary" data-i18n="seatButton">Siediti</button>
+    </form>
+  </section>
+
+  <!-- In attesa della prima carta -->
+  <section id="waiting" class="panel" hidden>
+    <div class="spinner" aria-hidden="true"></div>
+    <p class="muted" id="waitingText" data-i18n="waiting">Seduto. Aspetta che chi conduce peschi una carta.</p>
+  </section>
+
+  <!-- La carta -->
+  <section id="play" hidden>
+    <div class="meta">
+      <span class="label" id="deckLine"></span>
+      <span class="pips" id="pips" aria-hidden="true"></span>
+    </div>
+    <article class="card" id="card">
+      <div class="back" id="back">
+        <svg width="96" height="96" viewBox="0 0 34 34" aria-hidden="true"><path d="M15 2a15 15 0 0 0 0 30z" fill="#fff"/><path d="M19 2a15 15 0 0 1 0 30z" fill="rgba(255,255,255,.55)"/></svg>
+        <span class="label on-deck" id="backText"></span>
+      </div>
+      <div class="face" id="face" hidden>
+        <span class="code" id="cardCode"></span>
+        <p class="question" id="question"></p>
+        <span class="label" id="levelName"></span>
+      </div>
+    </article>
+
+    <div id="vote" class="vote" hidden>
+      <span class="label" id="voteTitle"></span>
+      <div class="choices" id="choices"></div>
+      <span class="muted small" id="voteStatus"></span>
+    </div>
+  </section>
+
+  <!-- Fine o errore -->
+  <section id="end" class="panel" hidden>
+    <h1 id="endTitle"></h1>
+    <p class="muted" id="endText"></p>
+  </section>
+
+  <aside class="promo">
+    <img src="../icon.png" alt="" width="32" height="32">
+    <span data-i18n="promo">Ti piace? Con Due lati le carte che salvi restano tue, gratis.</span>
+    <a href="https://apps.apple.com/app/id6840751661" data-i18n="promoLink">Scarica</a>
+  </aside>
+</main>
+<script src="config.js"></script>
+<script src="tavolo.js"></script>
+</body>
+</html>
