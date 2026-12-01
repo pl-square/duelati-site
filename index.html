@@ -2,37 +2,89 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Due lati</title>
-<meta name="description" content="Carte-domande da fare dal vivo, in coppia o tra amici. Due lati · Two Sides.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Due lati · Domande vere, da fare dal vivo</title>
+<meta name="description" content="Carte-domande da fare dal vivo, in coppia o tra amici. Il telefono sta sul tavolo, non in mano. Due lati · Two Sides.">
+<meta name="theme-color" content="#f6f5f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13121f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-itunes-app" content="app-id=6840751661">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <header><img src="icon.png" alt=""><a href="./">Due lati</a></header>
-  <h1>Domande vere, da fare dal vivo</h1>
-  <p class="lead">Carte-domande per una cena tra amici, una coppia, un primo appuntamento o un viaggio. Si gioca con il telefono sul tavolo, non a distanza.</p>
-  <ul class="links">
-    <li><a class="primary" href="https://apps.apple.com/app/id6840751661">Scarica sull'App Store</a></li>
-    <li><a href="supporto.html">Assistenza</a></li>
-    <li><a href="privacy.html">Privacy</a></li>
-  </ul>
-  <p>Niente account, niente pubblicità, niente abbonamenti. Funziona offline.</p>
+<header class="site-header">
+  <a class="name" href="./"><svg width="26" height="26" viewBox="0 0 34 34" aria-hidden="true"><path d="M15 2a15 15 0 0 0 0 30z" fill="#c63c30"/><path d="M19 2a15 15 0 0 1 0 30z" fill="currentColor"/></svg>Due lati</a>
+  <nav class="lang" aria-label="Lingua / Language"><a href="?lang=it" data-set="it">IT</a><span aria-hidden="true">·</span><a href="?lang=en" data-set="en">EN</a></nav>
+</header>
 
-  <section class="en" lang="en">
-    <h1>Real questions, asked in person</h1>
-    <p class="lead">Question cards for a dinner with friends, a couple, a first date or a trip. You play with the phone on the table, not at a distance.</p>
-    <ul class="links">
-      <li><a class="primary" href="https://apps.apple.com/app/id6840751661">Download on the App Store</a></li>
-      <li><a href="supporto.html#en">Support</a></li>
-      <li><a href="privacy.html#en">Privacy</a></li>
-    </ul>
-    <p>No accounts, no ads, no subscriptions. Works offline.</p>
+<main>
+  <div class="hero">
+    <div class="fan" aria-hidden="true">
+      <div class="back left"></div>
+      <div class="back right"></div>
+      <div class="qcard">
+        <div class="qhead"><span class="code">PA·014</span><span class="pips"><i class="on"></i><i class="on"></i><i></i></span></div>
+        <p class="question" data-lang="it">Qual è una cosa che hai capito tardi ma che rifaresti subito?</p>
+        <p class="question" data-lang="en" hidden>What is something you understood late but would do again right away?</p>
+        <span class="label" data-lang="it">Personale</span><span class="label" data-lang="en" hidden>Personal</span>
+      </div>
+    </div>
+
+    <div data-lang="it">
+      <h1>Domande vere,<br>da fare dal vivo</h1>
+      <p class="lead">Carte-domande per una cena tra amici, una coppia, un primo appuntamento. Il telefono sta sul tavolo, non in mano.</p>
+    </div>
+    <div data-lang="en" hidden>
+      <h1>Real questions,<br>asked in person</h1>
+      <p class="lead">Question cards for a dinner with friends, a couple, a first date. The phone lies on the table, not in your hand.</p>
+    </div>
+    <a class="appstore" href="https://apps.apple.com/app/id6840751661"><span data-lang="it">Scarica su App Store</span><span data-lang="en" hidden>Download on the App Store</span></a>
+    <span class="small" data-lang="it">Gratis · niente account, niente pubblicità</span>
+    <span class="small" data-lang="en" hidden>Free · no accounts, no ads</span>
+  </div>
+
+  <section data-lang="it">
+    <h2>Come si gioca</h2>
+    <ol class="steps">
+      <li><span class="n" style="background: var(--deck-primo)">1</span><span><strong>Scegli un mazzo</strong><span class="t">Primo appuntamento è gratis, per sempre.</span></span></li>
+      <li><span class="n" style="background: var(--ink); color: var(--paper)">2</span><span><strong>Telefono sul tavolo</strong><span class="t">Giri la carta, rispondi, lo passi. Sull'iPhone Duo ognuno legge la sua metà.</span></span></li>
+      <li><span class="n" style="background: var(--deck-chi)">3</span><span><strong>Tutti al tavolo</strong><span class="t">Gli altri inquadrano un QR e vedono la carta sul loro telefono. Anche senza app.</span></span></li>
+    </ol>
+    <h2>I mazzi</h2>
+    <div class="decks">
+      <div style="--deck: var(--deck-primo)"><strong>Primo appuntamento</strong><span>GRATIS</span></div>
+      <div style="--deck: var(--deck-coppie)"><strong>Coppie di lunga data</strong><span>PRESTO</span></div>
+      <div style="--deck: var(--deck-amici)"><strong>Amici</strong><span>PRESTO</span></div>
+      <div style="--deck: var(--deck-viaggio)"><strong>In viaggio</strong><span>PRESTO</span></div>
+      <div style="--deck: var(--deck-chi)"><strong>Chi è più probabile</strong><span>PRESTO</span></div>
+      <div style="--deck: var(--deck-mie)"><strong>Le mie domande</strong><span>GRATIS</span></div>
+    </div>
   </section>
-  <footer>Due lati · Two Sides</footer>
+
+  <section data-lang="en" hidden>
+    <h2>How to play</h2>
+    <ol class="steps">
+      <li><span class="n" style="background: var(--deck-primo)">1</span><span><strong>Pick a deck</strong><span class="t">First date is free, forever.</span></span></li>
+      <li><span class="n" style="background: var(--ink); color: var(--paper)">2</span><span><strong>Phone on the table</strong><span class="t">Turn the card, answer, pass it on. On iPhone Duo each person reads their own half.</span></span></li>
+      <li><span class="n" style="background: var(--deck-chi)">3</span><span><strong>Everyone at the table</strong><span class="t">The others scan a QR code and see the card on their own phone. Even without the app.</span></span></li>
+    </ol>
+    <h2>The decks</h2>
+    <div class="decks">
+      <div style="--deck: var(--deck-primo)"><strong>First date</strong><span>FREE</span></div>
+      <div style="--deck: var(--deck-coppie)"><strong>Long-term couples</strong><span>SOON</span></div>
+      <div style="--deck: var(--deck-amici)"><strong>Friends</strong><span>SOON</span></div>
+      <div style="--deck: var(--deck-viaggio)"><strong>On the road</strong><span>SOON</span></div>
+      <div style="--deck: var(--deck-chi)"><strong>Most likely to</strong><span>SOON</span></div>
+      <div style="--deck: var(--deck-mie)"><strong>My questions</strong><span>FREE</span></div>
+    </div>
+  </section>
 </main>
+
+<footer class="site-footer">
+  <span>Due lati · Two Sides</span>
+  <span><a href="supporto.html"><span data-lang="it">Assistenza</span><span data-lang="en" hidden>Support</span></a> · <a href="privacy.html">Privacy</a></span>
+</footer>
+<script src="lang.js"></script>
 </body>
 </html>

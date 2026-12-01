@@ -1,6 +1,7 @@
 // Due lati · seduti al tavolo dal browser.
 // Si collega al ripetitore (config.js) con il codice del QR, riceve la carta di chi conduce e
 // manda nome e voti con gli stessi messaggi dell'app (TableUplink: {"hello":…}, {"vote":…}).
+// Tutto il testo entra con textContent: niente HTML da chi conduce o dagli altri ospiti.
 (function () {
   'use strict';
 
@@ -9,40 +10,50 @@
 
   const T = {
     it: {
-      seatTitle: 'Siediti al tavolo', seatText: 'Vedrai ogni carta sul tuo telefono e potrai votare. Non serve scaricare niente.',
-      codeLabel: 'Codice del tavolo', nameLabel: 'Come ti chiami?', seatButton: 'Siediti',
-      waiting: 'Seduto. Aspetta che chi conduce peschi una carta.', connecting: 'Mi collego al tavolo…',
-      promo: 'Ti piace? Con Due lati le carte che salvi restano tue, gratis.', promoLink: 'Scarica',
-      levels: ['Leggero', 'Personale', 'Profondo'], backText: 'Aspetta che giri la carta',
-      of: (a, b) => `${a} / ${b}`, voteWho: 'Il tuo voto', voteTruth: 'Vero o inventato?',
-      voted: (n, m) => `Hanno votato ${n} su ${m}. Il risultato lo svela chi conduce.`,
-      revealed: 'Risultato', answer: (a) => `Risposta: ${a}`,
-      closedTitle: 'Bella serata', closedText: 'Chi conduceva ha chiuso il tavolo.',
-      missingTitle: 'Tavolo non trovato', missingText: 'Controlla il codice o chiedi a chi conduce di riaprire il tavolo.',
-      fullTitle: 'Tavolo pieno', fullText: 'Ci sono già tutti i posti occupati.',
-      offlineTitle: 'Non ancora disponibile', offlineText: 'Il gioco dal browser non è ancora attivo. Apri Due lati sullo stesso Wi‑Fi di chi conduce.',
-      lost: 'Collegamento perso, riprovo…', tableOf: (n) => n || 'Tavolo',
+      seatText: 'Vedrai ogni carta sul tuo telefono e voterai da qui. Niente da scaricare.',
+      codeLabel: 'Codice del tavolo', nameLabel: 'Come ti chiami?', nameHint: 'Serve per i voti. Resta su questo telefono.',
+      seatButton: 'Siediti', waitingTitle: 'Sei al tavolo',
+      invitedBy: (h) => `${h} ti ha invitato a`, invited: 'Sei invitato a', table: 'Tavolo',
+      waiting: (h) => `${h || 'Chi conduce'} sta per pescare la prima carta. Appoggia il telefono e goditi la serata.`,
+      connecting: 'Mi collego al tavolo…', lost: 'Collegamento perso, riprovo…',
+      levels: ['Leggero', 'Personale', 'Profondo'],
+      backText: (l, h) => `${l} · ${h || 'chi conduce'} la sta per girare`,
+      voteWho: 'Il tuo voto', voteTruth: 'Vero o inventato?', result: 'Risultato', top: 'più votato',
+      voted: (n, m) => `${n} di ${m} hanno votato`, votes: (n) => (n === 1 ? '1 voto' : `${n} voti`),
+      answer: (a) => `Risposta: ${a}`,
+      closedTitle: 'Bella serata', closedText: (h) => `${h || 'Chi conduceva'} ha chiuso il tavolo.`,
+      missingTitle: 'Tavolo non trovato', missingText: 'Il tavolo è già chiuso, o il codice non è giusto. Chiedi a chi conduce di mostrarti di nuovo il QR.',
+      offlineTitle: 'Non ancora disponibile', offlineText: 'Il gioco dal browser non è ancora attivo.',
+      statCards: 'carte', statDeep: 'profonde', statTime: 'insieme',
+      inviteTitle: 'Portati il tavolo a casa', inviteSub: 'Due lati è gratis su iPhone',
+      inviteText: 'Salva le carte che ti sono piaciute e conduci tu la prossima serata.', inviteButton: 'Scarica su App Store',
+      minutes: (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`),
     },
     en: {
-      seatTitle: 'Join the table', seatText: 'You will see every card on your phone and vote from it. Nothing to download.',
-      codeLabel: 'Table code', nameLabel: 'What is your name?', seatButton: 'Join',
-      waiting: 'You are in. Wait for the host to draw a card.', connecting: 'Connecting to the table…',
-      promo: 'Enjoying it? With Two Sides the cards you save stay yours, for free.', promoLink: 'Get it',
-      levels: ['Light', 'Personal', 'Deep'], backText: 'Wait for the card to be turned',
-      of: (a, b) => `${a} / ${b}`, voteWho: 'Your vote', voteTruth: 'True or made up?',
-      voted: (n, m) => `${n} of ${m} have voted. The host reveals the result.`,
-      revealed: 'Result', answer: (a) => `Answer: ${a}`,
-      closedTitle: 'Great evening', closedText: 'The host closed the table.',
-      missingTitle: 'Table not found', missingText: 'Check the code or ask the host to open the table again.',
-      fullTitle: 'Table full', fullText: 'All seats are taken.',
-      offlineTitle: 'Not available yet', offlineText: 'Playing in the browser is not active yet. Open Two Sides on the same Wi‑Fi as the host.',
-      lost: 'Connection lost, retrying…', tableOf: (n) => n || 'Table',
+      seatText: 'You will see every card on your phone and vote from here. Nothing to download.',
+      codeLabel: 'Table code', nameLabel: 'What is your name?', nameHint: 'Used for votes. It stays on this phone.',
+      seatButton: 'Join', waitingTitle: 'You are at the table',
+      invitedBy: (h) => `${h} invited you to`, invited: 'You are invited to', table: 'Table',
+      waiting: (h) => `${h || 'The host'} is about to draw the first card. Put the phone down and enjoy the evening.`,
+      connecting: 'Connecting to the table…', lost: 'Connection lost, retrying…',
+      levels: ['Light', 'Personal', 'Deep'],
+      backText: (l, h) => `${l} · ${h || 'the host'} is about to turn it`,
+      voteWho: 'Your vote', voteTruth: 'True or made up?', result: 'Result', top: 'most votes',
+      voted: (n, m) => `${n} of ${m} have voted`, votes: (n) => (n === 1 ? '1 vote' : `${n} votes`),
+      answer: (a) => `Answer: ${a}`,
+      closedTitle: 'Great evening', closedText: (h) => `${h || 'The host'} closed the table.`,
+      missingTitle: 'Table not found', missingText: 'The table is already closed, or the code is wrong. Ask the host to show the QR code again.',
+      offlineTitle: 'Not available yet', offlineText: 'Playing in the browser is not active yet.',
+      statCards: 'cards', statDeep: 'deep', statTime: 'together',
+      inviteTitle: 'Take the table home', inviteSub: 'Two Sides is free on iPhone',
+      inviteText: 'Save the cards you liked and host the next evening yourself.', inviteButton: 'Download on the App Store',
+      minutes: (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`),
     },
   }[lang];
 
-  const DECK_COLORS = {
-    'primo-appuntamento': '#c63c30', coppie: '#7a1e3a', amici: '#22704e', viaggio: '#2753a3',
-    mie: '#4e4a7e', feste: '#9a6512', chi: '#16707a',
+  const DECKS = {
+    'primo-appuntamento': '--deck-primo', coppie: '--deck-coppie', amici: '--deck-amici', viaggio: '--deck-viaggio',
+    mie: '--deck-mie', feste: '--deck-feste', chi: '--deck-chi',
   };
 
   const $ = (id) => document.getElementById(id);
@@ -50,49 +61,57 @@
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   // Solo in prova sul proprio computer si può puntare a un altro ripetitore (?relay=…).
   const relay = ((local && params.get('relay')) || window.DUELATI_RELAY || '').replace(/\/$/, '');
-  let code = (params.get('t') || '').toUpperCase();
-  const tableName = params.get('n') || '';
   const CODE = /^[A-HJ-NP-Z2-9]{6}$/;
+  let code = (params.get('t') || '').toUpperCase();
+  const tableName = (params.get('n') || '').slice(0, 30) || T.table;
+  const host = (params.get('h') || '').slice(0, 24);
 
   let socket = null;
   let myName = '';
   let attempts = 0;
   let finished = false;
   let current = null;
+  let seatedAt = null;
   const myVotes = {};
+  const played = new Set();
+  let deep = 0;
 
-  document.querySelectorAll('[data-i18n]').forEach((el) => { if (typeof T[el.dataset.i18n] === 'string') el.textContent = T[el.dataset.i18n]; });
-  $('tableName').textContent = T.tableOf(tableName);
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    if (typeof T[el.dataset.i18n] === 'string') el.textContent = T[el.dataset.i18n];
+  });
+  $('barTitle').textContent = tableName;
+  $('tableName').textContent = tableName;
+  $('invitedBy').textContent = host ? T.invitedBy(host) : T.invited;
 
   function show(id) {
     ['seat', 'waiting', 'play', 'end'].forEach((s) => { $(s).hidden = s !== id; });
   }
 
-  function end(title, text) {
+  function end(title, text, withStats) {
     finished = true;
     $('endTitle').textContent = title;
     $('endText').textContent = text;
+    $('stats').hidden = !withStats || played.size === 0;
+    if (withStats) {
+      $('statCards').textContent = String(played.size);
+      $('statDeep').textContent = String(deep);
+      $('statTime').textContent = T.minutes(Math.max(1, Math.round((Date.now() - (seatedAt || Date.now())) / 60000)));
+    }
     show('end');
   }
 
-  function storedName() {
-    try { return localStorage.getItem('duelati.nome') || ''; } catch { return ''; }
-  }
-
-  function storeName(name) {
-    try { localStorage.setItem('duelati.nome', name); } catch {}
-  }
+  function stored(key) { try { return localStorage.getItem(key) || ''; } catch { return ''; } }
+  function store(key, value) { try { localStorage.setItem(key, value); } catch {} }
 
   // MARK: Sedersi
 
   function askSeat() {
-    $('name').value = storedName();
+    $('name').value = stored('duelati.nome');
     const needsCode = !CODE.test(code);
     $('code').hidden = !needsCode;
     $('codeLabel').hidden = !needsCode;
     $('code').required = needsCode;
     show('seat');
-    (needsCode ? $('code') : $('name')).focus();
   }
 
   $('seatForm').addEventListener('submit', (event) => {
@@ -103,36 +122,40 @@
       code = typed;
     }
     myName = $('name').value.trim().slice(0, 24);
-    storeName(myName);
+    store('duelati.nome', myName);
     $('me').textContent = myName;
+    $('me').hidden = !myName;
+    $('waitingText').textContent = T.connecting;
+    show('waiting');
     connect();
   });
 
   // MARK: Collegamento
 
   function connect() {
-    if (!relay) { end(T.offlineTitle, T.offlineText); return; }
-    $('waitingText').textContent = attempts ? T.lost : T.connecting;
-    if (!current) show('waiting');
-    const url = relay.replace(/^http/, 'ws') + '/t/' + code + '?role=guest';
+    if (!relay) { end(T.offlineTitle, T.offlineText, false); return; }
     let opened = false;
-    socket = new WebSocket(url);
+    socket = new WebSocket(relay.replace(/^http/, 'ws') + '/t/' + code + '?role=guest');
     socket.addEventListener('open', () => {
       opened = true;
       attempts = 0;
+      if (!seatedAt) seatedAt = Date.now();
+      $('connection').hidden = true;
       socket.send(JSON.stringify({ hello: { name: myName } }));
-      if (!current) $('waitingText').textContent = T.waiting;
+      if (!current) $('waitingText').textContent = T.waiting(host);
     });
     socket.addEventListener('message', (event) => {
       try { render(JSON.parse(event.data)); } catch {}
     });
     socket.addEventListener('close', (event) => {
       if (finished) return;
-      if (event.code === 4001) { end(T.closedTitle, T.closedText); return; }
-      // Rifiutato prima di aprirsi: il tavolo non c'è (o è pieno, ma da qui non si distingue).
-      if (!opened && attempts === 0 && !current) { end(T.missingTitle, T.missingText); return; }
+      if (event.code === 4001) { end(T.closedTitle, T.closedText(host), true); return; }
+      // Rifiutato prima di aprirsi, al primo tentativo: il tavolo non c'è.
+      if (!opened && attempts === 0 && !current) { end(T.missingTitle, T.missingText, false); return; }
       attempts += 1;
-      if (current) $('voteStatus').textContent = T.lost;
+      $('connection').textContent = T.lost;
+      $('connection').hidden = !current;
+      if (!current) $('waitingText').textContent = T.lost;
       setTimeout(connect, Math.min(30000, 1000 * 2 ** Math.min(attempts, 5)));
     });
   }
@@ -140,26 +163,38 @@
   // MARK: La carta
 
   function render(message) {
-    if (!message || !message.question) return;
-    current = message;
-    const color = DECK_COLORS[message.deckID] || '#c63c30';
-    document.documentElement.style.setProperty('--deck', color);
+    if (!message || !message.question || typeof message.question.id !== 'string') return;
     const q = message.question;
-    const level = Math.max(1, Math.min(3, q.level || 1));
+    const isNew = !current || current.question.id !== q.id;
+    const wasTurned = current && !isNew && current.flipped;
+    current = message;
+
+    document.documentElement.style.setProperty('--deck', `var(${DECKS[message.deckID] || '--deck-primo'})`);
+    const level = Math.max(1, Math.min(3, Number(q.level) || 1));
     const title = (message.deckTitle && (message.deckTitle[lang] || message.deckTitle.it)) || '';
-    $('deckLine').textContent = `${title} · ${T.of(message.position, message.total)}`;
-    $('pips').innerHTML = '';
-    for (let i = 1; i <= 3; i += 1) {
-      const pip = document.createElement('i');
-      if (i <= level) pip.className = 'on';
-      $('pips').appendChild(pip);
-    }
-    $('back').hidden = message.flipped;
-    $('face').hidden = !message.flipped;
-    $('backText').textContent = `${T.levels[level - 1]} · ${T.backText}`;
+    $('deckLine').textContent = `${title} · ${message.position} / ${message.total}`;
+    [$('pips'), $('backPips')].forEach((pips) => {
+      Array.from(pips.children).forEach((pip, i) => pip.classList.toggle('on', i < level));
+    });
+    $('backText').textContent = T.backText(T.levels[level - 1], host);
     $('cardCode').textContent = q.id.toUpperCase().replace('-', '·');
     $('question').textContent = (q.text && (q.text[lang] || q.text.it)) || '';
     $('levelName').textContent = T.levels[level - 1];
+
+    // Una carta nuova arriva coperta senza animazione; girarla davanti agli ospiti la fa ruotare.
+    const flip = $('flip');
+    if (isNew) {
+      flip.classList.add('instant');
+      flip.classList.toggle('turned', !!message.flipped);
+      void flip.offsetWidth;
+      flip.classList.remove('instant');
+    } else if (message.flipped !== wasTurned) {
+      flip.classList.toggle('turned', !!message.flipped);
+    }
+    if (message.flipped && !played.has(q.id)) {
+      played.add(q.id);
+      if (level === 3) deep += 1;
+    }
     renderVote(message);
     show('play');
   }
@@ -167,46 +202,61 @@
   function renderVote(message) {
     const vote = message.vote;
     const box = $('vote');
-    if (!vote || !message.flipped) { box.hidden = true; return; }
+    const voting = !!vote && !!message.flipped;
+    $('play').classList.toggle('voting', voting);
+    if (!voting) { box.hidden = true; return; }
     box.hidden = false;
-    const choices = vote.options || vote.players || [];
+    const choices = (vote.options || vote.players || []).slice(0, 20);
     const ballots = vote.ballots || {};
     const counts = {};
     Object.values(ballots).forEach((c) => { counts[c] = (counts[c] || 0) + 1; });
+    const total = Object.keys(ballots).length;
     const top = Math.max(0, ...Object.values(counts));
     const mine = myVotes[message.question.id];
-    $('voteTitle').textContent = vote.revealed ? T.revealed : (vote.options ? T.voteTruth : T.voteWho);
+    $('voteTitle').textContent = vote.revealed ? T.result : (vote.options ? T.voteTruth : T.voteWho);
+    $('voteStatus').textContent = vote.revealed
+      ? (vote.answer ? T.answer(vote.answer) : T.votes(total))
+      : T.voted(total, (vote.players || []).length);
+
     const list = $('choices');
-    list.innerHTML = '';
+    list.textContent = '';
     choices.forEach((choice) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      const name = document.createElement('span');
-      name.textContent = choice;
-      button.appendChild(name);
+      const n = counts[choice] || 0;
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'row';
+      const fill = document.createElement('span');
+      fill.className = 'fill';
+      const avatar = document.createElement('span');
+      avatar.className = 'avatar';
+      avatar.textContent = String(choice).trim().charAt(0).toUpperCase();
+      const who = document.createElement('span');
+      who.className = 'who';
+      const right = document.createElement('span');
+      right.className = 'right';
+      const winner = vote.revealed && ((vote.answer && choice === vote.answer) || (!vote.answer && top > 0 && n === top));
+      who.textContent = winner && !vote.answer ? `${choice} · ${T.top}` : String(choice);
       if (vote.revealed) {
-        const count = document.createElement('span');
-        count.className = 'count';
-        count.textContent = String(counts[choice] || 0);
-        button.appendChild(count);
-        if ((vote.answer && choice === vote.answer) || (!vote.answer && top > 0 && counts[choice] === top)) button.classList.add('win');
-        button.disabled = true;
+        right.textContent = String(n);
+        fill.style.width = `${total ? Math.round((n / total) * 100) : 0}%`;
+        row.disabled = true;
+        if (winner) row.classList.add('win');
+        row.setAttribute('aria-pressed', 'false');
       } else {
-        button.addEventListener('click', () => {
+        right.textContent = choice === mine ? '✓' : '';
+        row.setAttribute('aria-pressed', String(choice === mine));
+        row.addEventListener('click', () => {
           myVotes[message.question.id] = choice;
           if (socket && socket.readyState === WebSocket.OPEN) {
             socket.send(JSON.stringify({ vote: { questionID: message.question.id, choice } }));
           }
+          if (navigator.vibrate) navigator.vibrate(10);
           renderVote(current);
         });
       }
-      button.setAttribute('aria-pressed', String(choice === mine));
-      list.appendChild(button);
+      row.append(fill, avatar, who, right);
+      list.appendChild(row);
     });
-    const voters = vote.players ? vote.players.length : 0;
-    $('voteStatus').textContent = vote.revealed
-      ? (vote.answer ? T.answer(vote.answer) : '')
-      : T.voted(Object.keys(ballots).length, voters);
   }
 
   askSeat();

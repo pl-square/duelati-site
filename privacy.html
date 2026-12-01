@@ -2,17 +2,23 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Due lati · Privacy</title>
+<meta name="theme-color" content="#f6f5f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13121f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="site-header">
+  <a class="name" href="./"><svg width="26" height="26" viewBox="0 0 34 34" aria-hidden="true"><path d="M15 2a15 15 0 0 0 0 30z" fill="#c63c30"/><path d="M19 2a15 15 0 0 1 0 30z" fill="currentColor"/></svg>Due lati</a>
+  <nav class="lang" aria-label="Lingua / Language"><a href="?lang=it" data-set="it">IT</a><span aria-hidden="true">·</span><a href="?lang=en" data-set="en">EN</a></nav>
+</header>
 <main>
-  <header><img src="icon.png" alt=""><a href="./">Due lati</a></header>
+  <section data-lang="it">
   <h1>Privacy</h1>
   <p><small>Ultimo aggiornamento: 1 dicembre 2026</small></p>
-  <p><strong>Due lati non raccoglie dati personali.</strong> Non ci sono account, server, pubblicità né strumenti di analisi o tracciamento.</p>
+  <p><strong>Due lati non raccoglie dati personali.</strong> Non ci sono account, pubblicità né strumenti di analisi o tracciamento, e nessun server conserva quello che fai.</p>
   <h2>Cosa resta sul telefono</h2>
   <ul>
     <li>Preferiti, carte già viste, le domande che scrivi, il nome che usi al tavolo e le impostazioni (suoni, vibrazione, promemoria). Restano nel telefono e si cancellano eliminando l'app.</li>
@@ -26,10 +32,12 @@
   <p>Quando saranno disponibili, gli acquisti passeranno da Apple tramite l'App Store: Due lati non vede i dati di pagamento.</p>
   <h2>Contatti</h2>
   <p>Per domande sulla privacy: <a href="mailto:duelati@icloud.com"><strong>duelati@icloud.com</strong></a>.</p>
+  </section>
 
-  <section class="en" id="en" lang="en">
+  <section data-lang="en" lang="en" hidden>
     <h1>Privacy</h1>
-    <p><strong>Two Sides does not collect personal data.</strong> There are no accounts, servers, ads, analytics or tracking.</p>
+    <p><small>Last updated: December 1, 2026</small></p>
+    <p><strong>Two Sides does not collect personal data.</strong> There are no accounts, ads, analytics or tracking, and no server keeps what you do.</p>
     <h2>What stays on your phone</h2>
     <p>Favorites, seen cards, the questions you write, the name you use at the table and your settings stay on the device and are deleted with the app.</p>
     <h2>Everyone at the table</h2>
@@ -42,7 +50,11 @@
     <h2>Contact</h2>
     <p>Privacy questions: <a href="mailto:duelati@icloud.com"><strong>duelati@icloud.com</strong></a>.</p>
   </section>
-  <footer><a href="./">Due lati · Two Sides</a></footer>
 </main>
+<footer class="site-footer">
+  <span>Due lati · Two Sides</span>
+  <span><a href="./">Home</a> · <a href="supporto.html"><span data-lang="it">Assistenza</span><span data-lang="en" hidden>Support</span></a></span>
+</footer>
+<script src="lang.js"></script>
 </body>
 </html>
