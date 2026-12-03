@@ -14,8 +14,8 @@
   :root {
     --paper: #13121f; --surface: #1e1c2e; --sunk: #29273d; --ink: #f2f0fa; --muted: #a9a5c3;
     --line: #36344c; --accent: #ef6a58; --on-accent: #1a0d0b;
-    --deck-primo: #d9503f; --deck-coppie: #b23d62; --deck-amici: #2f8a62; --deck-viaggio: #3d6cc6;
-    --deck-feste: #c08a2e; --deck-chi: #2a8f9a; --deck-mie: #6f69ae;
+    --deck-primo: #d43d2a; --deck-coppie: #b23d62; --deck-amici: #2c825d; --deck-viaggio: #3d6cc6;
+    --deck-feste: #976c24; --deck-chi: #26808a; --deck-mie: #6f69ae;
     --shadow-card: 0 1px 0 rgba(255,255,255,.04), 0 14px 36px rgba(0,0,0,.55);
   }
 }
