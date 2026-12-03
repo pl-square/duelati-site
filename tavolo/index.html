@@ -12,7 +12,6 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src wss://duelati-tavolo.pl-square.workers.dev ws://127.0.0.1:8787 ws://localhost:8787; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#f6f5f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13121f" media="(prefers-color-scheme: dark)">
-<meta name="apple-itunes-app" content="app-id=6840751661">
 <link rel="icon" href="../icon.png">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="tavolo.css">
@@ -61,14 +60,14 @@
     </div>
     <div class="scene">
       <div class="flip" id="flip">
-        <div class="side back">
+        <div class="side back" id="cardBack" role="img">
           <div class="back-inner">
             <svg width="104" height="104" viewBox="0 0 34 34" aria-hidden="true"><path d="M15 2a15 15 0 0 0 0 30z" fill="#fff"/><path d="M19 2a15 15 0 0 1 0 30z" fill="rgba(255,255,255,.55)"/></svg>
             <span class="pips on-deck" id="backPips" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="label on-deck" id="backText"></span>
           </div>
         </div>
-        <article class="side face">
+        <article class="side face" id="cardFace" aria-hidden="true">
           <span class="code" id="cardCode"></span>
           <p class="question" id="question" aria-live="polite"></p>
           <span class="label" id="levelName"></span>

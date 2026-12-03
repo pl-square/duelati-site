@@ -18,7 +18,7 @@
       connecting: 'Mi collego al tavolo…', lost: 'Collegamento perso, riprovo…',
       levels: ['Leggero', 'Personale', 'Profondo'],
       backText: (l, h) => `${l} · ${h || 'chi conduce'} la sta per girare`,
-      voteWho: 'Il tuo voto', voteTruth: 'Vero o inventato?', result: 'Risultato', top: 'più votato',
+      voteWho: 'Il tuo voto', voteTruth: 'Vero o inventato?', result: 'Risultato', top: 'Più votato',
       voted: (n, m) => `${n} di ${m} hanno votato`, votes: (n) => (n === 1 ? '1 voto' : `${n} voti`),
       answer: (a) => `Risposta: ${a}`,
       yourTurn: 'Tocca a te', yourTurnText: 'Quando la giri, la vedono tutti al tavolo. Leggila ad alta voce e rispondi tu.',
@@ -42,7 +42,7 @@
       connecting: 'Connecting to the table…', lost: 'Connection lost, retrying…',
       levels: ['Light', 'Personal', 'Deep'],
       backText: (l, h) => `${l} · ${h || 'the host'} is about to turn it`,
-      voteWho: 'Your vote', voteTruth: 'True or made up?', result: 'Result', top: 'most votes',
+      voteWho: 'Your vote', voteTruth: 'True or made up?', result: 'Result', top: 'Most votes',
       voted: (n, m) => `${n} of ${m} have voted`, votes: (n) => (n === 1 ? '1 vote' : `${n} votes`),
       answer: (a) => `Answer: ${a}`,
       yourTurn: 'Your turn', yourTurnText: 'When you turn it, everyone at the table sees it. Read it aloud and answer.',
@@ -206,6 +206,10 @@
       played.add(q.id);
       if (level === 3) deep += 1;
     }
+    // Coperta: lo schermo letto vede solo il dorso; girata: solo la domanda (aria-live).
+    $('cardFace').setAttribute('aria-hidden', message.flipped ? 'false' : 'true');
+    $('cardBack').setAttribute('aria-hidden', message.flipped ? 'true' : 'false');
+    $('cardBack').setAttribute('aria-label', $('backText').textContent);
     renderTurn(message, turn, mine);
     renderVote(message);
     show('play');
@@ -283,7 +287,13 @@
       const right = document.createElement('span');
       right.className = 'right';
       const winner = vote.revealed && ((vote.answer && choice === vote.answer) || (!vote.answer && top > 0 && n === top));
-      who.textContent = winner && !vote.answer ? `${choice} · ${T.top}` : String(choice);
+      who.textContent = String(choice);
+      if (winner && !vote.answer) {
+        const tag = document.createElement('span');
+        tag.className = 'top';
+        tag.textContent = ` · ${T.top}`;
+        who.appendChild(tag);
+      }
       if (vote.revealed) {
         right.textContent = String(n);
         fill.style.width = `${total ? Math.round((n / total) * 100) : 0}%`;

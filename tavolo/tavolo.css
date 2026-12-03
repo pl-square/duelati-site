@@ -81,6 +81,7 @@ body { -webkit-tap-highlight-color: transparent; }
 .row .right { position: relative; font: 800 15px var(--rounded); }
 .row[aria-pressed="true"] { background: var(--deck); border-color: var(--deck); color: #fff; }
 .row[aria-pressed="true"] .avatar { background: rgba(255,255,255,.22); color: #fff; }
+.row .top { font-weight: 800; color: var(--deck); }
 .row.win { border: 2px solid var(--deck); }
 .row:disabled { cursor: default; }
 
