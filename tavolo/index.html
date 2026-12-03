@@ -76,6 +76,14 @@
       </div>
     </div>
 
+    <!-- Turni: chi è di turno gira la carta da qui; gli altri vedono a chi tocca. -->
+    <div id="turn" class="turn" hidden>
+      <p class="turn-title" id="turnTitle"></p>
+      <p class="hint" id="turnText"></p>
+      <button type="button" class="primary" id="flipButton"></button>
+    </div>
+    <button type="button" id="secret" class="secret" hidden></button>
+
     <div id="vote" class="vote" hidden>
       <div class="vote-head"><span class="label" id="voteTitle"></span><span class="hint" id="voteStatus"></span></div>
       <div class="rows" id="choices"></div>

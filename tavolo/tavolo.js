@@ -21,6 +21,10 @@
       voteWho: 'Il tuo voto', voteTruth: 'Vero o inventato?', result: 'Risultato', top: 'più votato',
       voted: (n, m) => `${n} di ${m} hanno votato`, votes: (n) => (n === 1 ? '1 voto' : `${n} voti`),
       answer: (a) => `Risposta: ${a}`,
+      yourTurn: 'Tocca a te', yourTurnText: 'Quando la giri, la vedono tutti al tavolo. Leggila ad alta voce e rispondi tu.',
+      flipButton: 'Gira la carta', othersTurn: (n) => `Tocca a ${n}`, othersTurnText: 'La carta si gira dal suo telefono.',
+      backMine: (l) => `${l} · tocca a te girarla`, backOther: (l, n) => `${l} · tocca a ${n}`,
+      secretHold: 'Tieni premuto per il segreto', secretTrue: 'Racconta la verità', secretInvent: 'Inventa la risposta',
       closedTitle: 'Bella serata', closedText: (h) => `${h || 'Chi conduceva'} ha chiuso il tavolo.`,
       missingTitle: 'Tavolo non trovato', missingText: 'Il tavolo è già chiuso, o il codice non è giusto. Chiedi a chi conduce di mostrarti di nuovo il QR.',
       offlineTitle: 'Non ancora disponibile', offlineText: 'Il gioco dal browser non è ancora attivo.',
@@ -41,6 +45,10 @@
       voteWho: 'Your vote', voteTruth: 'True or made up?', result: 'Result', top: 'most votes',
       voted: (n, m) => `${n} of ${m} have voted`, votes: (n) => (n === 1 ? '1 vote' : `${n} votes`),
       answer: (a) => `Answer: ${a}`,
+      yourTurn: 'Your turn', yourTurnText: 'When you turn it, everyone at the table sees it. Read it aloud and answer.',
+      flipButton: 'Turn the card', othersTurn: (n) => `${n}'s turn`, othersTurnText: 'The card is turned from their phone.',
+      backMine: (l) => `${l} · your turn to turn it`, backOther: (l, n) => `${l} · ${n}'s turn`,
+      secretHold: 'Hold for the secret', secretTrue: 'Tell the truth', secretInvent: 'Make up the answer',
       closedTitle: 'Great evening', closedText: (h) => `${h || 'The host'} closed the table.`,
       missingTitle: 'Table not found', missingText: 'The table is already closed, or the code is wrong. Ask the host to show the QR code again.',
       offlineTitle: 'Not available yet', offlineText: 'Playing in the browser is not active yet.',
@@ -176,7 +184,10 @@
     [$('pips'), $('backPips')].forEach((pips) => {
       Array.from(pips.children).forEach((pip, i) => pip.classList.toggle('on', i < level));
     });
-    $('backText').textContent = T.backText(T.levels[level - 1], host);
+    const turn = typeof message.turn === 'string' ? message.turn.slice(0, 40) : '';
+    const mine = !!turn && !!myName && turn.trim().toLowerCase() === myName.trim().toLowerCase();
+    $('backText').textContent = !turn ? T.backText(T.levels[level - 1], host)
+      : mine ? T.backMine(T.levels[level - 1]) : T.backOther(T.levels[level - 1], turn);
     $('cardCode').textContent = q.id.toUpperCase().replace('-', '·');
     $('question').textContent = (q.text && (q.text[lang] || q.text.it)) || '';
     $('levelName').textContent = T.levels[level - 1];
@@ -195,9 +206,46 @@
       played.add(q.id);
       if (level === 3) deep += 1;
     }
+    renderTurn(message, turn, mine);
     renderVote(message);
     show('play');
   }
+
+  // Chi è di turno gira la carta da qui (anche toccandola); gli altri vedono a chi tocca.
+  function renderTurn(message, turn, mine) {
+    const box = $('turn');
+    box.hidden = !turn || !!message.flipped;
+    if (!box.hidden) {
+      $('turnTitle').textContent = mine ? T.yourTurn : T.othersTurn(turn);
+      $('turnText').textContent = mine ? T.yourTurnText : T.othersTurnText;
+      $('flipButton').textContent = T.flipButton;
+      $('flipButton').hidden = !mine;
+    }
+    const secret = $('secret');
+    secret.hidden = !(mine && message.flipped && typeof message.invent === 'boolean');
+    secret.classList.remove('peek');
+    secret.textContent = T.secretHold;
+  }
+
+  function sendFlip() {
+    if (!current || current.flipped || !socket || socket.readyState !== 1) return;
+    const turn = typeof current.turn === 'string' ? current.turn.trim().toLowerCase() : '';
+    if (!turn || turn !== myName.trim().toLowerCase()) return;
+    socket.send(JSON.stringify({ flip: { questionID: current.question.id } }));
+  }
+  $('flipButton').addEventListener('click', sendFlip);
+  $('flip').addEventListener('click', sendFlip);
+
+  // Il segreto si vede solo finché si tiene premuto.
+  const secretButton = $('secret');
+  const peek = (on) => {
+    if (!current) return;
+    secretButton.classList.toggle('peek', on);
+    secretButton.textContent = on ? (current.invent ? T.secretInvent : T.secretTrue) : T.secretHold;
+  };
+  secretButton.addEventListener('pointerdown', (e) => { e.preventDefault(); peek(true); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => secretButton.addEventListener(type, () => peek(false)));
+  secretButton.addEventListener('contextmenu', (e) => e.preventDefault());
 
   function renderVote(message) {
     const vote = message.vote;
