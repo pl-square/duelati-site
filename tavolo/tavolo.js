@@ -306,7 +306,9 @@
     const mine = iAm(turn);
     $('backText').textContent = !turn ? T.backText(T.levels[level - 1], host)
       : mine ? T.backMine(T.levels[level - 1]) : T.backOther(T.levels[level - 1], turn);
-    $('cardCode').textContent = q.id.toUpperCase().replace('-', '·');
+    // Come nell'app: le carte personali hanno un UUID lungo, se ne mostrano le prime quattro cifre.
+    const personal = /^mie-([0-9a-f-]{9,})$/i.exec(q.id);
+    $('cardCode').textContent = personal ? `MIE·${personal[1].replace(/-/g, '').slice(0, 4).toUpperCase()}` : q.id.toUpperCase().replace('-', '·');
     $('question').textContent = (q.text && (q.text[lang] || q.text.it)) || '';
     $('levelName').textContent = T.levels[level - 1];
 
