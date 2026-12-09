@@ -1,6 +1,7 @@
 // Due lati · seduti al tavolo dal browser.
 // Si collega al ripetitore (config.js) con il codice del QR, riceve la carta di chi conduce e
-// manda nome e voti con gli stessi messaggi dell'app (TableUplink: {"hello":…}, {"vote":…}).
+// manda nome, voti e le azioni del turno con gli stessi messaggi dell'app (TableUplink: {"hello":…}, {"vote":…},
+// {"flip"|"pass"|"next"|"echo"|"modifier"|"reveal":{"questionID":…}}).
 // Tutto il testo entra con textContent: niente HTML da chi conduce o dagli altri ospiti.
 (function () {
   'use strict';
@@ -32,6 +33,11 @@
       inviteTitle: 'Portati il tavolo a casa', inviteSub: 'Due lati è gratis su iPhone',
       inviteText: 'Salva le carte che ti sono piaciute e conduci tu la prossima serata.', inviteButton: 'Scarica su App Store',
       minutes: (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`),
+      pass: (n) => `Passo · ${n}`, echoButton: 'Anche tu', ruleButton: 'Regola', next: 'Prossima', nextTo: (n) => `A ${n}`,
+      reveal: 'Mostra il risultato', votesTitle: 'Voti',
+      echoBanner: "Anche tu: ora risponde chi l'ha chiesta", rule: (r) => `Regola: ${r}`,
+      fullTitle: 'Tavolo pieno', fullText: 'Al tavolo non c\'è più posto. Chiedi a chi conduce di liberarne uno.',
+      busy: 'Troppi tentativi di fila. Riprovo tra poco…', cantConnect: 'Non riesco a collegarmi. Controlla la connessione, riprovo…',
     },
     en: {
       seatText: 'You will see every card on your phone and vote from here. Nothing to download.',
@@ -56,6 +62,11 @@
       inviteTitle: 'Take the table home', inviteSub: 'Two Sides is free on iPhone',
       inviteText: 'Save the cards you liked and host the next evening yourself.', inviteButton: 'Download on the App Store',
       minutes: (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`),
+      pass: (n) => `Pass · ${n}`, echoButton: 'You too', ruleButton: 'Rule', next: 'Next', nextTo: (n) => `To ${n}`,
+      reveal: 'Show the result', votesTitle: 'Votes',
+      echoBanner: 'You too: now the person who asked it answers', rule: (r) => `Rule: ${r}`,
+      fullTitle: 'Table full', fullText: 'There is no room left at the table. Ask the host to free a seat.',
+      busy: 'Too many attempts in a row. Trying again shortly…', cantConnect: 'Cannot connect. Check your connection, retrying…',
     },
   }[lang];
 
@@ -111,6 +122,16 @@
   function stored(key) { try { return localStorage.getItem(key) || ''; } catch { return ''; } }
   function store(key, value) { try { localStorage.setItem(key, value); } catch {} }
 
+  // Un numero a caso, solo su questo telefono: chi si ricollega ritrova il suo posto invece di sedersi due volte.
+  const CLIENT_ID = (() => {
+    let id = stored('duelati.id');
+    if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) {
+      id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
+      store('duelati.id', id);
+    }
+    return id;
+  })();
+
   // MARK: Sedersi
 
   function askSeat() {
@@ -135,40 +156,131 @@
     $('me').hidden = !myName;
     $('waitingText').textContent = T.connecting;
     show('waiting');
+    joined = true;
     connect();
   });
 
   // MARK: Collegamento
 
+  const HEARTBEAT_MS = 20000;
+  const STALE_MS = 55000;
+  let retryTimer = null;
+  let pingTimer = null;
+  let lastHeard = 0;
+  let gotPong = false;
+  let joined = false;
+  let pendingVote = null;
+  let myAssigned = '';
+
+  function showStatus(text) {
+    $('connection').textContent = text;
+    $('connection').hidden = !current;
+    if (!current) $('waitingText').textContent = text;
+  }
+
+  function sendJson(obj) {
+    if (!socket || socket.readyState !== 1) return false;
+    try { socket.send(JSON.stringify(obj)); return true; } catch { return false; }
+  }
+
+  function stopHeartbeat() { clearInterval(pingTimer); pingTimer = null; }
+
+  // Un colpetto ogni 20 secondi: il ripetitore risponde "pong", e se tace a lungo il collegamento è morto.
+  function startHeartbeat() {
+    stopHeartbeat();
+    pingTimer = setInterval(() => {
+      const ws = socket;
+      if (!ws || ws.readyState !== 1) return;
+      if (gotPong && Date.now() - lastHeard > STALE_MS) { dropSocket(); showStatus(T.lost); connect(); return; }
+      try { ws.send('ping'); } catch {}
+    }, HEARTBEAT_MS);
+  }
+
+  // Chiude il collegamento senza che il suo "close" faccia ripartire altro.
+  function dropSocket() {
+    const ws = socket;
+    socket = null;
+    stopHeartbeat();
+    if (ws) { try { ws.close(); } catch {} }
+  }
+
+  function scheduleRetry(ms) {
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(connect, ms);
+  }
+
   function connect() {
+    if (finished) return;
     if (!relay) { end(T.offlineTitle, T.offlineText, false); return; }
+    clearTimeout(retryTimer);
+    retryTimer = null;
+    if (socket && socket.readyState <= 1) return;
     let opened = false;
-    socket = new WebSocket(relay.replace(/^http/, 'ws') + '/t/' + code + '?role=guest');
-    socket.addEventListener('open', () => {
+    let ws;
+    try { ws = new WebSocket(relay.replace(/^http/, 'ws') + '/t/' + code + '?role=guest'); } catch { handleClose(1006, false); return; }
+    socket = ws;
+    ws.addEventListener('open', () => {
+      if (ws !== socket) return;
       opened = true;
       attempts = 0;
+      lastHeard = Date.now();
       if (!seatedAt) seatedAt = Date.now();
       $('connection').hidden = true;
-      socket.send(JSON.stringify({ hello: { name: myName } }));
+      // Il numero (solo su questo telefono) fa riconoscere chi si ricollega: niente "Anna 2" fantasma.
+      sendJson({ hello: { name: myName, id: CLIENT_ID } });
+      if (pendingVote && current && current.question.id === pendingVote.questionID) sendJson({ vote: pendingVote });
+      pendingVote = null;
       if (!current) $('waitingText').textContent = T.waiting(host);
+      startHeartbeat();
     });
-    socket.addEventListener('message', (event) => {
+    ws.addEventListener('message', (event) => {
+      if (ws !== socket) return;
+      lastHeard = Date.now();
+      if (event.data === 'pong') { gotPong = true; return; }
       try { render(JSON.parse(event.data)); } catch {}
     });
-    socket.addEventListener('close', (event) => {
-      if (finished) return;
-      if (event.code === 4001) { end(T.closedTitle, T.closedText(host), true); return; }
-      // Rifiutato prima di aprirsi, al primo tentativo: il tavolo non c'è.
-      if (!opened && attempts === 0 && !current) { end(T.missingTitle, T.missingText, false); return; }
-      attempts += 1;
-      $('connection').textContent = T.lost;
-      $('connection').hidden = !current;
-      if (!current) $('waitingText').textContent = T.lost;
-      setTimeout(connect, Math.min(30000, 1000 * 2 ** Math.min(attempts, 5)));
+    ws.addEventListener('close', (event) => {
+      if (ws !== socket) return;
+      socket = null;
+      stopHeartbeat();
+      handleClose(event.code, opened);
     });
   }
 
+  // Il ripetitore accetta il collegamento e poi lo chiude con un codice che dice perché:
+  // 4001 tavolo chiuso, 4004 tavolo che non c'è, 4029 troppi tentativi, 4030 tavolo pieno.
+  function handleClose(code, opened) {
+    if (finished) return;
+    if (code === 4001) { end(T.closedTitle, T.closedText(host), true); return; }
+    if (code === 4004) {
+      if (current) end(T.closedTitle, T.closedText(host), true); else end(T.missingTitle, T.missingText, false);
+      return;
+    }
+    if (code === 4030) { end(T.fullTitle, T.fullText, false); return; }
+    attempts += 1;
+    if (code === 4029) {
+      showStatus(T.busy);
+      scheduleRetry(15000);
+      return;
+    }
+    showStatus(opened || current ? T.lost : T.cantConnect);
+    scheduleRetry(Math.min(30000, 1000 * 2 ** Math.min(attempts, 5)));
+  }
+
+  // Tornando sulla pagina (telefono sbloccato, scheda riaperta) si riparte subito, senza aspettare il tentativo.
+  function wake() {
+    if (finished || !joined) return;
+    if (!socket || socket.readyState > 1) { attempts = 0; connect(); return; }
+    if (socket.readyState === 1 && gotPong && Date.now() - lastHeard > STALE_MS) { dropSocket(); showStatus(T.lost); connect(); }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+  window.addEventListener('online', wake);
+
   // MARK: La carta
+
+  const clean = (s) => String(s || '').trim().toLowerCase();
+  const myTableName = () => myAssigned || myName;
+  const iAm = (name) => !!clean(name) && clean(name) === clean(myTableName());
 
   function render(message) {
     if (!message || !message.question || typeof message.question.id !== 'string') return;
@@ -176,6 +288,12 @@
     const isNew = !current || current.question.id !== q.id;
     const wasTurned = current && !isNew && current.flipped;
     current = message;
+    // Il nome con cui chi conduce mi conosce (può avere un numero se c'erano due omonimi).
+    const assigned = message.seats && typeof message.seats === 'object' ? message.seats[CLIENT_ID] : '';
+    myAssigned = typeof assigned === 'string' ? assigned.slice(0, 40) : '';
+    // In alto il nome con cui chi conduce mi conosce (può avere un numero se c'erano due omonimi).
+    $('me').textContent = myTableName();
+    $('me').hidden = !myTableName();
 
     document.documentElement.style.setProperty('--deck', `var(${DECKS[message.deckID] || '--deck-primo'})`);
     const level = Math.max(1, Math.min(3, Number(q.level) || 1));
@@ -185,7 +303,7 @@
       Array.from(pips.children).forEach((pip, i) => pip.classList.toggle('on', i < level));
     });
     const turn = typeof message.turn === 'string' ? message.turn.slice(0, 40) : '';
-    const mine = !!turn && !!myName && turn.trim().toLowerCase() === myName.trim().toLowerCase();
+    const mine = iAm(turn);
     $('backText').textContent = !turn ? T.backText(T.levels[level - 1], host)
       : mine ? T.backMine(T.levels[level - 1]) : T.backOther(T.levels[level - 1], turn);
     $('cardCode').textContent = q.id.toUpperCase().replace('-', '·');
@@ -210,12 +328,26 @@
     $('cardFace').setAttribute('aria-hidden', message.flipped ? 'false' : 'true');
     $('cardBack').setAttribute('aria-hidden', message.flipped ? 'true' : 'false');
     $('cardBack').setAttribute('aria-label', $('backText').textContent);
+    renderBanners(message);
     renderTurn(message, turn, mine);
     renderVote(message);
+    renderActions(message, mine);
     show('play');
   }
 
+  // L'avviso "Anche tu" e la regola pescata li vedono tutti.
+  function renderBanners(message) {
+    const echo = message.echo === true;
+    $('echo').hidden = !echo;
+    if (echo) $('echo').textContent = T.echoBanner;
+    const rule = message.flipped && message.rule && typeof message.rule === 'object'
+      ? String(message.rule[lang] || message.rule.it || '').slice(0, 300) : '';
+    $('rule').hidden = !rule;
+    if (rule) $('rule').textContent = T.rule(rule);
+  }
+
   // Chi è di turno gira la carta da qui (anche toccandola); gli altri vedono a chi tocca.
+  let secretKey = '';
   function renderTurn(message, turn, mine) {
     const box = $('turn');
     box.hidden = !turn || !!message.flipped;
@@ -226,19 +358,65 @@
       $('flipButton').hidden = !mine;
     }
     const secret = $('secret');
-    secret.hidden = !(mine && message.flipped && typeof message.invent === 'boolean');
-    secret.classList.remove('peek');
-    secret.textContent = T.secretHold;
+    const showSecret = mine && message.flipped && typeof message.invent === 'boolean';
+    secret.hidden = !showSecret;
+    // Si rimette a posto solo se cambia carta o turno: un messaggio qualunque non interrompe chi tiene premuto.
+    const key = `${message.question.id}|${showSecret}|${message.invent}`;
+    if (key !== secretKey) {
+      secretKey = key;
+      secret.classList.remove('peek');
+      secret.textContent = T.secretHold;
+    }
   }
 
-  function sendFlip() {
-    if (!current || current.flipped || !socket || socket.readyState !== 1) return;
-    const turn = typeof current.turn === 'string' ? current.turn.trim().toLowerCase() : '';
-    if (!turn || turn !== myName.trim().toLowerCase()) return;
-    socket.send(JSON.stringify({ flip: { questionID: current.question.id } }));
+  const canPass = (m) => m.flipped && m.isLast !== true && (m.passesLeft || 0) > 0 && !m.vote;
+  const canNext = (m) => m.flipped && m.isLast !== true && (!m.vote || !!m.vote.revealed);
+
+  // Gli stessi comandi di chi conduce, per chi è di turno a carta girata.
+  function renderActions(message, mine) {
+    const box = $('actions');
+    box.hidden = !(mine && message.flipped);
+    if (box.hidden) return;
+    const voting = !!message.vote;
+    $('actionsRow').hidden = voting;
+    $('passButton').textContent = T.pass(message.passesLeft || 0);
+    $('passButton').disabled = !canPass(message);
+    const rules = message.modifiers === true;
+    $('altButton').textContent = rules ? T.ruleButton : T.echoButton;
+    $('altButton').disabled = rules ? !!message.rule : message.echo === true;
+    $('nextButton').hidden = !canNext(message);
+    $('nextButton').textContent = typeof message.nextPlayer === 'string' && message.nextPlayer
+      ? T.nextTo(message.nextPlayer.slice(0, 40)) : T.next;
   }
-  $('flipButton').addEventListener('click', sendFlip);
-  $('flip').addEventListener('click', sendFlip);
+
+  // Azioni del turno: stesse regole dell'app (e chi conduce le ricontrolla). Doppi tocchi ignorati.
+  const lastAction = { key: '', at: 0 };
+  function sendAction(kind) {
+    const m = current;
+    if (!m || !socket || socket.readyState !== 1 || !iAm(m.turn)) return;
+    const v = m.vote;
+    const allowed = {
+      flip: !m.flipped,
+      pass: canPass(m),
+      next: canNext(m),
+      echo: m.flipped && !v && m.modifiers !== true && m.echo !== true,
+      modifier: m.flipped && !v && m.modifiers === true && !m.rule,
+      reveal: m.flipped && !!v && !v.revealed && Object.keys(v.ballots || {}).length > 0,
+    }[kind];
+    if (!allowed) return;
+    const key = `${kind}:${m.question.id}`;
+    const now = Date.now();
+    if (lastAction.key === key && now - lastAction.at < 1500) return;
+    lastAction.key = key;
+    lastAction.at = now;
+    sendJson({ [kind]: { questionID: m.question.id } });
+  }
+  $('flipButton').addEventListener('click', () => sendAction('flip'));
+  $('flip').addEventListener('click', () => sendAction('flip'));
+  $('passButton').addEventListener('click', () => sendAction('pass'));
+  $('altButton').addEventListener('click', () => sendAction(current && current.modifiers === true ? 'modifier' : 'echo'));
+  $('nextButton').addEventListener('click', () => sendAction('next'));
+  $('revealButton').addEventListener('click', () => sendAction('reveal'));
 
   // Il segreto si vede solo finché si tiene premuto.
   const secretButton = $('secret');
@@ -265,10 +443,19 @@
     const total = Object.keys(ballots).length;
     const top = Math.max(0, ...Object.values(counts));
     const mine = myVotes[message.question.id];
-    $('voteTitle').textContent = vote.revealed ? T.result : (vote.options ? T.voteTruth : T.voteWho);
+    // Vota solo chi è tra i votanti: chi risponde in "Vero o inventato" vede il conteggio e basta.
+    const canVote = (vote.players || []).some((p) => clean(p) === clean(myTableName()));
+    $('voteTitle').textContent = vote.revealed ? T.result
+      : !canVote ? T.votesTitle : (vote.options ? T.voteTruth : T.voteWho);
     $('voteStatus').textContent = vote.revealed
       ? (vote.answer ? T.answer(vote.answer) : T.votes(total))
       : T.voted(total, (vote.players || []).length);
+
+    // "Mostra il risultato": lo può chiedere anche chi è di turno, come chi conduce.
+    const reveal = $('revealButton');
+    reveal.hidden = !(iAm(message.turn) && !vote.revealed);
+    reveal.textContent = T.reveal;
+    reveal.disabled = total === 0;
 
     const list = $('choices');
     list.textContent = '';
@@ -300,14 +487,18 @@
         row.disabled = true;
         if (winner) row.classList.add('win');
         row.setAttribute('aria-pressed', 'false');
+      } else if (!canVote) {
+        right.textContent = n ? String(n) : '';
+        row.disabled = true;
+        row.setAttribute('aria-pressed', 'false');
       } else {
         right.textContent = choice === mine ? '✓' : '';
         row.setAttribute('aria-pressed', String(choice === mine));
         row.addEventListener('click', () => {
-          myVotes[message.question.id] = choice;
-          if (socket && socket.readyState === WebSocket.OPEN) {
-            socket.send(JSON.stringify({ vote: { questionID: message.question.id, choice } }));
-          }
+          const questionID = message.question.id;
+          myVotes[questionID] = choice;
+          // Se in quel momento il collegamento è caduto, il voto riparte appena si ricollega.
+          pendingVote = sendJson({ vote: { questionID, choice } }) ? null : { questionID, choice };
           if (navigator.vibrate) navigator.vibrate(10);
           renderVote(current);
         });

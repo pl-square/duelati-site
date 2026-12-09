@@ -70,6 +70,17 @@ body { -webkit-tap-highlight-color: transparent; }
 .secret { min-height: 52px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 17px var(--rounded); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
 .secret.peek { background: var(--deck); border-color: var(--deck); color: #fff; }
 
+/* Avviso "Anche tu" e regola pescata: nel colore del mazzo, per tutti */
+.banner { margin: 0; padding: 12px 18px; border-radius: 999px; background: var(--deck); color: #fff; font: 700 16px/22px var(--rounded); text-align: center; }
+.banner.rule { border-radius: 18px; text-align: left; }
+
+/* Comandi di chi è di turno: Passo e Anche tu (o Regola) a metà ciascuno, Prossima sotto */
+.actions { display: flex; flex-direction: column; gap: 10px; }
+.actions-row { display: flex; gap: 10px; }
+.actions .primary, .vote .primary { margin-top: 0; width: 100%; }
+.soft { flex: 1; height: 56px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 700 17px var(--rounded); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.soft:disabled, .primary:disabled { opacity: .45; cursor: default; }
+
 /* Voto: iniziali come al tavolo, barre come nell'app */
 .vote { display: flex; flex-direction: column; gap: 8px; }
 .vote-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }

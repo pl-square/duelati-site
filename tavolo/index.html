@@ -75,6 +75,10 @@
       </div>
     </div>
 
+    <!-- Visibili a tutti: l'avviso "Anche tu" e la regola pescata. -->
+    <p class="banner" id="echo" role="status" hidden></p>
+    <p class="banner rule" id="rule" role="status" hidden></p>
+
     <!-- Turni: chi è di turno gira la carta da qui; gli altri vedono a chi tocca. -->
     <div id="turn" class="turn" hidden>
       <p class="turn-title" id="turnTitle"></p>
@@ -86,6 +90,16 @@
     <div id="vote" class="vote" hidden>
       <div class="vote-head"><span class="label" id="voteTitle"></span><span class="hint" id="voteStatus"></span></div>
       <div class="rows" id="choices"></div>
+      <button type="button" class="primary" id="revealButton" hidden></button>
+    </div>
+
+    <!-- Chi è di turno, a carta girata: gli stessi comandi di chi conduce. -->
+    <div id="actions" class="actions" hidden>
+      <div class="actions-row" id="actionsRow">
+        <button type="button" class="soft" id="passButton"></button>
+        <button type="button" class="soft" id="altButton"></button>
+      </div>
+      <button type="button" class="primary" id="nextButton"></button>
     </div>
     <span class="hint center" id="connection" hidden></span>
   </section>
