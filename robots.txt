@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pl-square.github.io/duelati-site/sitemap.xml
