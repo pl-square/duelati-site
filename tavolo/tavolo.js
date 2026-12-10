@@ -32,6 +32,8 @@
       statCards: 'carte', statDeep: 'profonde', statTime: 'insieme',
       inviteTitle: 'Portati il tavolo a casa', inviteSub: 'Due lati è gratis su iPhone',
       inviteText: 'Salva le carte che ti sono piaciute e conduci tu la prossima serata.', inviteButton: 'Scarica su App Store',
+      shareButton: 'Mandala a chi ha un iPhone', shareText: 'Due lati: carte-domande per parlare dal vivo. Gratis su iPhone.',
+      footLink: 'Hai un iPhone? Scarica Due lati',
       minutes: (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`),
       pass: (n) => `Passo · ${n}`, echoButton: 'Anche tu', ruleButton: 'Regola', next: 'Prossima', nextTo: (n) => `A ${n}`,
       reveal: 'Mostra il risultato', votesTitle: 'Voti',
@@ -61,6 +63,8 @@
       statCards: 'cards', statDeep: 'deep', statTime: 'together',
       inviteTitle: 'Take the table home', inviteSub: 'Two Sides is free on iPhone',
       inviteText: 'Save the cards you liked and host the next evening yourself.', inviteButton: 'Download on the App Store',
+      shareButton: 'Send it to someone with an iPhone', shareText: 'Two Sides: question cards for real conversations. Free on iPhone.',
+      footLink: 'Got an iPhone? Get Two Sides',
       minutes: (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`),
       pass: (n) => `Pass · ${n}`, echoButton: 'You too', ruleButton: 'Rule', next: 'Next', nextTo: (n) => `To ${n}`,
       reveal: 'Show the result', votesTitle: 'Votes',
@@ -104,6 +108,16 @@
 
   function show(id) {
     ['seat', 'waiting', 'play', 'end'].forEach((s) => { $(s).hidden = s !== id; });
+    $('foot').hidden = id === 'play' || id === 'end';
+  }
+
+  // «Mandala a chi ha un iPhone»: foglio di condivisione del sistema, dove c'è (il link è quello dell'App Store).
+  const SHARE_URL = 'https://apps.apple.com/app/apple-store/id6840751661?pt=129895001&ct=tavolo-invia&mt=8';
+  if (typeof navigator.share === 'function') {
+    $('shareButton').hidden = false;
+    $('shareButton').addEventListener('click', () => {
+      Promise.resolve(navigator.share({ title: 'Due lati', text: T.shareText, url: SHARE_URL })).catch(() => {});
+    });
   }
 
   function end(title, text, withStats) {
